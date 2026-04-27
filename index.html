@@ -1,462 +1,658 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Habit Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>عاداتي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet"/>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: #0d0d0d;
-    color: #fff;
-    min-height: 100vh;
-  }
+:root {
+  --bg:        #fdf8f2;
+  --bg2:       #fef3e8;
+  --card:      #ffffff;
+  --border:    #e8ddd0;
+  --text:      #2d2015;
+  --muted:     #9c8878;
+  --sun:       #f59e0b;
+  --sun2:      #fbbf24;
+  --sand:      #e8c99a;
+  --radius:    18px;
+  --shadow:    0 2px 16px rgba(180,130,60,0.10);
+  --shadow-lg: 0 6px 32px rgba(180,130,60,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Tajawal',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:0 0 80px;
+}
 
-  .app { display: flex; min-height: 100vh; }
+/* ── TOP BAR ── */
+.top-bar{
+  background:linear-gradient(135deg,#fef3e8 0%,#fde9c9 100%);
+  border-bottom:1.5px solid #f0dfc0;
+  padding:22px 20px 18px;
+  position:sticky;top:0;z-index:100;
+}
+.top-bar-inner{
+  max-width:520px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.greeting h1{
+  font-size:1.5rem;font-weight:900;
+  color:var(--text);line-height:1.1;
+}
+.greeting .sub{
+  font-size:0.82rem;color:var(--muted);margin-top:3px;
+}
+.sun-icon{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,#fbbf24,#f59e0b);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;
+  box-shadow:0 4px 20px rgba(245,158,11,0.4);
+  animation:sunPulse 3s ease-in-out infinite;
+}
+@keyframes sunPulse{
+  0%,100%{box-shadow:0 4px 20px rgba(245,158,11,0.4);}
+  50%{box-shadow:0 4px 32px rgba(245,158,11,0.7);}
+}
 
-  /* Sidebar */
-  .sidebar {
-    width: 230px;
-    background: #161616;
-    border-right: 0.5px solid #242424;
-    padding: 28px 16px;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
-  }
-  .sidebar h1 {
-    font-size: 22px;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 28px;
-    padding-left: 4px;
-  }
-  .sidebar-list { flex: 1; }
-  .sidebar-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 0.5px solid #242424;
-    background: #1e1e1e;
-    color: #aaa;
-    font-size: 13.5px;
-    font-family: 'DM Sans', sans-serif;
-    cursor: pointer;
-    margin-bottom: 7px;
-    transition: background 0.15s, color 0.15s;
-    text-align: left;
-  }
-  .sidebar-btn:hover { background: #282828; color: #fff; }
-  .sidebar-btn .s-icon { font-size: 15px; flex-shrink: 0; }
-  .sidebar-btn .s-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .sidebar-btn .s-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .add-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 0.5px dashed #2e2e2e;
-    background: transparent;
-    color: #555;
-    font-size: 13.5px;
-    font-family: 'DM Sans', sans-serif;
-    cursor: pointer;
-    margin-top: 6px;
-    transition: color 0.15s, border-color 0.15s;
-  }
-  .add-btn:hover { color: #999; border-color: #444; }
+/* ── PROGRESS STRIP ── */
+.progress-strip{
+  max-width:520px;margin:16px auto 0;
+  padding:0 20px;
+}
+.strip-track{
+  background:#f0dfc0;border-radius:100px;height:8px;overflow:hidden;
+}
+.strip-fill{
+  height:100%;border-radius:100px;
+  background:linear-gradient(90deg,#f59e0b,#fbbf24);
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+}
+.strip-labels{
+  display:flex;justify-content:space-between;margin-top:6px;
+  font-size:0.75rem;color:var(--muted);
+}
+.strip-labels .done-count{color:var(--sun);font-weight:700;}
 
-  /* Main */
-  .main { flex: 1; padding: 28px 28px; overflow-y: auto; }
-  .tab-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 15px;
-    font-weight: 500;
-    color: #fff;
-    margin-bottom: 22px;
-    padding-bottom: 14px;
-    border-bottom: 0.5px solid #242424;
-  }
-  .habits-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-  }
+/* ── CONTENT ── */
+.content{max-width:520px;margin:0 auto;padding:20px 16px 0;}
 
-  /* Card */
-  .habit-card {
-    background: #1a1a1a;
-    border-radius: 16px;
-    padding: 20px;
-    border: 0.5px solid #262626;
-    transition: border-color 0.2s;
-  }
-  .habit-card:hover { border-color: #333; }
-  .card-header {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 5px;
-  }
-  .card-icon { font-size: 16px; flex-shrink: 0; }
-  .card-title { font-size: 15px; font-weight: 600; flex: 1; }
-  .card-streak { font-size: 11px; color: #444; font-weight: 500; }
-  .card-desc { font-size: 12px; color: #666; margin-bottom: 14px; }
-  .dots-grid {
-    display: grid;
-    grid-template-columns: repeat(14, 1fr);
-    gap: 3px;
-    margin-bottom: 12px;
-  }
-  .dot {
-    aspect-ratio: 1;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: transform 0.1s, opacity 0.1s;
-  }
-  .dot:hover { transform: scale(1.2); opacity: 0.9; }
-  .done-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: #555;
-    cursor: pointer;
-    transition: color 0.15s;
-    width: fit-content;
-  }
-  .done-row:hover { color: #888; }
-  .done-check {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    flex-shrink: 0;
-    transition: background 0.15s;
-  }
+/* ── ADD HABIT CARD ── */
+.add-card{
+  background:var(--card);
+  border:1.5px dashed var(--sand);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.add-card-title{
+  font-size:0.78rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;
+}
+.add-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.emoji-btn{
+  width:44px;height:44px;border-radius:12px;
+  border:1.5px solid var(--border);background:var(--bg);
+  font-size:1.25rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s,transform .15s;flex-shrink:0;
+}
+.emoji-btn:hover{border-color:var(--sun);transform:scale(1.05);}
+.color-btn{
+  width:44px;height:44px;border-radius:12px;
+  border:2.5px solid var(--border);
+  background:#f59e0b;cursor:pointer;flex-shrink:0;
+  position:relative;overflow:hidden;
+  transition:transform .15s,border-color .2s;
+}
+.color-btn:hover{transform:scale(1.05);border-color:var(--muted);}
+.color-btn input[type=color]{
+  position:absolute;inset:-6px;width:calc(100%+12px);height:calc(100%+12px);
+  opacity:0;cursor:pointer;border:none;
+}
+.habit-name-input{
+  flex:1;min-width:120px;
+  background:var(--bg);border:1.5px solid var(--border);
+  border-radius:12px;padding:11px 14px;
+  font-family:'Tajawal',sans-serif;font-size:0.95rem;color:var(--text);
+  outline:none;transition:border-color .2s;
+}
+.habit-name-input::placeholder{color:var(--muted);}
+.habit-name-input:focus{border-color:var(--sun);}
+.add-submit{
+  padding:11px 18px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,#f59e0b,#fbbf24);
+  color:#fff;font-family:'Tajawal',sans-serif;font-size:0.9rem;
+  font-weight:700;cursor:pointer;
+  transition:transform .15s,box-shadow .2s;flex-shrink:0;
+  box-shadow:0 3px 14px rgba(245,158,11,0.35);
+}
+.add-submit:hover{transform:translateY(-1px);box-shadow:0 5px 20px rgba(245,158,11,0.5);}
+.add-submit:active{transform:translateY(0);}
 
-  /* Modal */
-  .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 50;
-    backdrop-filter: blur(2px);
-  }
-  .modal {
-    display: none;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: #1e1e1e;
-    border: 0.5px solid #333;
-    border-radius: 16px;
-    padding: 26px;
-    width: 320px;
-    z-index: 51;
-    animation: fadeUp 0.2s ease;
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translate(-50%, -48%); }
-    to   { opacity: 1; transform: translate(-50%, -50%); }
-  }
-  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 18px; }
-  .modal-label { font-size: 12px; color: #666; margin-bottom: 5px; }
-  .modal-input {
-    width: 100%;
-    background: #141414;
-    border: 0.5px solid #303030;
-    border-radius: 9px;
-    padding: 9px 12px;
-    color: #fff;
-    font-size: 13px;
-    font-family: 'DM Sans', sans-serif;
-    margin-bottom: 14px;
-    outline: none;
-    transition: border-color 0.15s;
-  }
-  .modal-input:focus { border-color: #555; }
-  .color-label { font-size: 12px; color: #666; margin-bottom: 8px; }
-  .color-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-  .color-opt {
-    width: 24px; height: 24px;
-    border-radius: 50%;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: border-color 0.1s, transform 0.1s;
-  }
-  .color-opt:hover { transform: scale(1.1); }
-  .color-opt.selected { border-color: #fff; }
-  .icon-label { font-size: 12px; color: #666; margin-bottom: 8px; }
-  .icon-row { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
-  .icon-opt {
-    width: 32px; height: 32px;
-    border-radius: 8px;
-    border: 0.5px solid #2e2e2e;
-    background: #141414;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px;
-    transition: background 0.1s, border-color 0.1s;
-  }
-  .icon-opt:hover { background: #252525; }
-  .icon-opt.selected { border-color: #555; background: #252525; }
-  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
-  .m-btn {
-    padding: 8px 18px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-family: 'DM Sans', sans-serif;
-    cursor: pointer;
-    border: 0.5px solid #333;
-    background: #141414;
-    color: #aaa;
-    transition: background 0.15s, color 0.15s;
-  }
-  .m-btn:hover { background: #222; color: #fff; }
-  .m-btn.primary { background: #2e2e2e; color: #fff; border-color: #444; }
-  .m-btn.primary:hover { background: #383838; }
+/* ── EMOJI PICKER ── */
+.emoji-picker{
+  display:none;
+  flex-wrap:wrap;gap:6px;margin-top:10px;
+  background:var(--bg2);border-radius:12px;padding:10px;
+  border:1px solid var(--border);
+}
+.emoji-picker.open{display:flex;}
+.ep-item{
+  width:36px;height:36px;border-radius:8px;border:none;
+  background:var(--card);cursor:pointer;font-size:1.1rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,transform .1s;
+}
+.ep-item:hover{background:var(--sand);transform:scale(1.1);}
 
-  /* Delete btn on card */
-  .card-del {
-    background: none; border: none; color: #333; cursor: pointer;
-    font-size: 14px; padding: 2px 5px; border-radius: 5px;
-    transition: color 0.15s;
-    line-height: 1;
-  }
-  .card-del:hover { color: #c44; }
+/* ── HABITS SECTION LABEL ── */
+.section-label{
+  font-size:0.75rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:10px;padding-right:2px;
+}
 
-  @media (max-width: 700px) {
-    .sidebar { width: 64px; padding: 20px 8px; }
-    .sidebar h1 { display: none; }
-    .s-name, .s-dot, .add-label { display: none; }
-    .sidebar-btn { justify-content: center; padding: 10px; }
-    .add-btn { justify-content: center; }
-    .main { padding: 20px 14px; }
-    .habits-grid { grid-template-columns: 1fr; }
-  }
+/* ── HABIT CARD ── */
+#habits-list{display:flex;flex-direction:column;gap:10px;}
+.habit-card{
+  background:var(--card);border-radius:var(--radius);
+  border:1.5px solid var(--border);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  animation:fadeUp .3s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.habit-main{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 14px 14px 16px;cursor:pointer;
+  transition:background .2s;
+}
+.habit-main:hover{background:#fdf6ec;}
+
+.habit-check{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  border:2.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;transition:all .2s;
+  background:var(--bg);
+}
+.habit-card.done .habit-check{
+  color:#fff;border-color:transparent;
+  transform:scale(1.08);
+}
+.habit-emoji{font-size:1.3rem;flex-shrink:0;}
+.habit-info{flex:1;min-width:0;}
+.habit-name{font-size:0.95rem;font-weight:600;line-height:1.2;}
+.habit-card.done .habit-name{text-decoration:line-through;color:var(--muted);}
+.habit-meta{
+  font-size:0.72rem;color:var(--muted);margin-top:3px;
+  display:flex;gap:8px;align-items:center;
+}
+.streak-badge{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:0.72rem;font-weight:700;
+  padding:2px 8px;border-radius:20px;
+}
+.habit-actions{display:flex;gap:4px;align-items:center;}
+.icon-btn{
+  width:32px;height:32px;border-radius:10px;border:none;
+  background:transparent;cursor:pointer;font-size:0.85rem;
+  color:var(--muted);transition:background .2s,color .2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.icon-btn:hover{background:var(--bg2);color:var(--text);}
+.del-btn:hover{background:#fde8e8!important;color:#e05555!important;}
+
+/* Color bar at top of card */
+.habit-color-bar{height:4px;width:100%;}
+
+/* ── HISTORY PANEL ── */
+.history-panel{
+  display:none;
+  padding:0 16px 14px;
+  border-top:1px solid var(--border);
+}
+.history-panel.open{display:block;}
+.history-label{
+  font-size:0.72rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:10px;padding-top:12px;
+}
+/* Month navigator */
+.month-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;
+}
+.month-nav button{
+  width:28px;height:28px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg);cursor:pointer;font-size:0.8rem;
+  color:var(--text);transition:background .15s;
+}
+.month-nav button:hover{background:var(--sand);}
+.month-nav span{font-size:0.82rem;font-weight:700;color:var(--text);}
+/* Day headers */
+.cal-days-header{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:3px;margin-bottom:4px;
+}
+.cal-day-label{
+  text-align:center;font-size:0.62rem;color:var(--muted);font-weight:600;
+  letter-spacing:.05em;
+}
+/* Calendar grid */
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:3px;
+}
+.cal-cell{
+  aspect-ratio:1;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.72rem;font-weight:500;
+  cursor:default;transition:transform .1s;
+  color:var(--muted);background:var(--bg);
+  border:1px solid transparent;
+}
+.cal-cell.done-day{color:#fff!important;}
+.cal-cell.today{border:1.5px solid var(--sun)!important;color:var(--text)!important;font-weight:700;}
+.cal-cell.today.done-day{border-color:transparent!important;}
+.cal-cell.empty{background:transparent;border:none;}
+.cal-cell.future{opacity:.3;}
+.cal-summary{
+  margin-top:10px;font-size:0.78rem;color:var(--muted);
+  display:flex;gap:14px;
+}
+.cal-summary span{font-weight:700;color:var(--text);}
+
+/* ── EMPTY STATE ── */
+.empty-state{
+  text-align:center;padding:40px 20px;color:var(--muted);
+}
+.empty-state .e-icon{font-size:2.5rem;margin-bottom:10px;}
+.empty-state p{font-size:0.88rem;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#2d2015;color:#fef3e8;
+  padding:10px 22px;border-radius:100px;
+  font-size:0.85rem;font-weight:600;
+  opacity:0;pointer-events:none;z-index:999;
+  transition:opacity .25s,transform .25s;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 </style>
 </head>
 <body>
 
-<div class="overlay" id="overlay" onclick="closeModal()"></div>
-<div class="modal" id="addModal">
-  <div class="modal-title">New habit</div>
-  <div class="modal-label">Name</div>
-  <input class="modal-input" id="habitName" placeholder="e.g. Read a book" />
-  <div class="modal-label">Description</div>
-  <input class="modal-input" id="habitDesc" placeholder="Optional description" />
-  <div class="icon-label">Icon</div>
-  <div class="icon-row" id="iconRow"></div>
-  <div class="color-label">Color</div>
-  <div class="color-row" id="colorRow"></div>
-  <div class="modal-btns">
-    <button class="m-btn" onclick="closeModal()">Cancel</button>
-    <button class="m-btn primary" onclick="addHabit()">Add habit</button>
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="greeting">
+      <h1 id="greeting-text">صباح النور ☀️</h1>
+      <div class="sub" id="today-date"></div>
+    </div>
+    <div class="sun-icon">🌤</div>
+  </div>
+  <div class="progress-strip">
+    <div class="strip-track">
+      <div class="strip-fill" id="strip-fill" style="width:0%"></div>
+    </div>
+    <div class="strip-labels">
+      <span class="done-count" id="done-count">٠ مكتملة</span>
+      <span id="total-count">٠ عادة</span>
+    </div>
   </div>
 </div>
 
-<div class="app">
-  <aside class="sidebar">
-    <h1>Habit Tracker</h1>
-    <div class="sidebar-list" id="sidebarList"></div>
-    <button class="add-btn" onclick="openModal()">
-      <span style="font-size:17px;line-height:1">+</span>
-      <span class="add-label">New habit</span>
-    </button>
-  </aside>
+<!-- CONTENT -->
+<div class="content">
 
-  <main class="main">
-    <div class="tab-header">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <rect x="1" y="1" width="6" height="6" rx="1.5" fill="#666"/>
-        <rect x="9" y="1" width="6" height="6" rx="1.5" fill="#666"/>
-        <rect x="1" y="9" width="6" height="6" rx="1.5" fill="#666"/>
-        <rect x="9" y="9" width="6" height="6" rx="1.5" fill="#666"/>
-      </svg>
-      Habits
+  <!-- ADD CARD -->
+  <div class="add-card">
+    <div class="add-card-title">➕ عادة جديدة</div>
+    <div class="add-row">
+      <button class="emoji-btn" id="emoji-btn" title="اختاري إيموجي">⭐</button>
+      <div class="color-btn" id="color-btn-wrap" title="اختاري اللون">
+        <input type="color" id="color-input" value="#f59e0b"/>
+      </div>
+      <input type="text" class="habit-name-input" id="habit-input"
+             placeholder="اسم العادة..." maxlength="60"/>
+      <button class="add-submit" id="add-btn">إضافة</button>
     </div>
-    <div class="habits-grid" id="habitGrid"></div>
-  </main>
+    <div class="emoji-picker" id="emoji-picker"></div>
+  </div>
+
+  <!-- HABITS -->
+  <div class="section-label">عاداتي اليومية</div>
+  <div id="habits-list"></div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-const COLORS = [
-  { id:'blue',   dot:'#4a8fd4', hi:'#1e3a5a', lo:'#122233' },
-  { id:'green',  dot:'#2daa72', hi:'#164a32', lo:'#0c2e1e' },
-  { id:'amber',  dot:'#d48a20', hi:'#4a3010', lo:'#2e1e08' },
-  { id:'red',    dot:'#cc4444', hi:'#4a1e1e', lo:'#2e1212' },
-  { id:'purple', dot:'#8866dd', hi:'#2e1e5a', lo:'#1e1238' },
-  { id:'teal',   dot:'#20a090', hi:'#0f3a35', lo:'#082422' },
-  { id:'pink',   dot:'#d45888', hi:'#4a1e32', lo:'#2e1220' },
-  { id:'coral',  dot:'#d46840', hi:'#4a2410', lo:'#2e1608' },
+// ── CONSTANTS ───────────────────────────────────────────────────────────────
+const EMOJIS = [
+  '⭐','🌱','💧','🏃','📚','🍎','✍️','🧘','💪','🌙','🔥','🎯',
+  '🕊️','🌸','☕','🥗','🚶','🛏️','🎵','🧹','💊','🥤','🌿','🧠',
+  '❤️','🦋','🌞','🍋','🏋️','🧴','📝','🎨','🫧','🫀','🌊','🍵'
 ];
+const DAYS_AR  = ['أحد','اثن','ثلث','أرب','خمس','جمع','سبت'];
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
+                   'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-const ICONS = ['🎹','🧘','📖','🏋️','🏃','🚀','💧','✍️','🎯','🌱','🎸','🍎','💤','🧠','🎨'];
+function todayKey(){ return new Date().toISOString().slice(0,10); }
+function dateKey(d){ return d.toISOString().slice(0,10); }
 
-const DAYS = 70;
-const TODAY = DAYS - 1;
+// ── STATE ────────────────────────────────────────────────────────────────────
+function load(){
+  try{ return JSON.parse(localStorage.getItem('habits_morning_v1')||'null')||{habits:[],history:{}}; }
+  catch{ return {habits:[],history:{}}; }
+}
+function save(){ localStorage.setItem('habits_morning_v1', JSON.stringify(state)); }
 
-function rndData(density) {
-  return Array.from({length: DAYS}, (_,i) => i === TODAY ? false : Math.random() < density);
+let state = load();
+let selectedEmoji = '⭐';
+let selectedColor = '#f59e0b';
+// per-habit open history month: { habitId: {year,month} }
+const historyMonth = {};
+
+// ── DATE HEADER ───────────────────────────────────────────────────────────────
+(function(){
+  const d = new Date();
+  const h = d.getHours();
+  let g = h < 12 ? 'صباح النور ☀️' : h < 17 ? 'مساء الخير 🌤' : 'مساء النور 🌙';
+  document.getElementById('greeting-text').textContent = g;
+  document.getElementById('today-date').textContent =
+    d.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+})();
+
+// ── EMOJI PICKER ──────────────────────────────────────────────────────────────
+const epWrap   = document.getElementById('emoji-picker');
+const emojiBtn = document.getElementById('emoji-btn');
+
+EMOJIS.forEach(em=>{
+  const b = document.createElement('button');
+  b.className='ep-item'; b.textContent=em;
+  b.onclick=()=>{
+    selectedEmoji=em; emojiBtn.textContent=em;
+    epWrap.classList.remove('open');
+  };
+  epWrap.appendChild(b);
+});
+emojiBtn.onclick=()=> epWrap.classList.toggle('open');
+
+// ── COLOR PICKER ──────────────────────────────────────────────────────────────
+const colorInput = document.getElementById('color-input');
+const colorBtnWrap = document.getElementById('color-btn-wrap');
+colorInput.addEventListener('input',()=>{
+  selectedColor = colorInput.value;
+  colorBtnWrap.style.background = selectedColor;
+});
+
+// ── ADD HABIT ─────────────────────────────────────────────────────────────────
+document.getElementById('add-btn').onclick = addHabit;
+document.getElementById('habit-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addHabit(); });
+
+function addHabit(){
+  const inp  = document.getElementById('habit-input');
+  const name = inp.value.trim();
+  if(!name) return showToast('✍️ اكتبي اسم العادة أولاً');
+  state.habits.push({
+    id: Date.now().toString(),
+    name,
+    emoji: selectedEmoji,
+    color: selectedColor
+  });
+  save(); inp.value='';
+  epWrap.classList.remove('open');
+  render(); showToast('✅ تمت الإضافة!');
 }
 
-let habits = [
-  { id:1, name:'Play the piano', desc:'Piano practice for at least 30 minutes', icon:'🎹', color: COLORS[0], data: rndData(0.72) },
-  { id:2, name:'Meditate',       desc:'Morning meditation',                      icon:'🧘', color: COLORS[1], data: rndData(0.55) },
-  { id:3, name:'Read a book',    desc:'Read one chapter of a book',              icon:'📖', color: COLORS[2], data: rndData(0.65) },
-  { id:4, name:'Workout',        desc:'Do a workout in a gym',                   icon:'🏋️', color: COLORS[3], data: rndData(0.60) },
-  { id:5, name:'Run',            desc:'Go for a run',                            icon:'🏃', color: COLORS[4], data: rndData(0.50) },
-  { id:6, name:'Side hustle',    desc:'Work on a side project',                  icon:'🚀', color: COLORS[5], data: rndData(0.45) },
-];
-let nextId = 7;
-let selColor = COLORS[0];
-let selIcon  = ICONS[0];
-
-function save() {
-  try { localStorage.setItem('ht_habits', JSON.stringify(habits.map(h=>({...h, color: h.color.id})))); } catch(e){}
-}
-function load() {
-  try {
-    const raw = localStorage.getItem('ht_habits');
-    if (raw) {
-      const arr = JSON.parse(raw);
-      habits = arr.map(h => ({ ...h, color: COLORS.find(c=>c.id===h.color) || COLORS[0] }));
-      nextId = Math.max(...habits.map(h=>h.id)) + 1;
-    }
-  } catch(e){}
-}
-
-function streak(data) {
-  let s = 0;
-  for (let i = TODAY - 1; i >= 0; i--) { if (data[i]) s++; else break; }
-  return s;
-}
-
-function render() {
-  renderSidebar();
-  renderGrid();
-}
-
-function renderSidebar() {
-  document.getElementById('sidebarList').innerHTML = habits.map(h => `
-    <button class="sidebar-btn" onclick="scrollTo('card-${h.id}')">
-      <span class="s-icon">${h.icon}</span>
-      <span class="s-dot" style="background:${h.color.dot}"></span>
-      <span class="s-name">${h.name}</span>
-    </button>
-  `).join('');
-}
-
-function renderGrid() {
-  document.getElementById('habitGrid').innerHTML = habits.map(h => {
-    const doneToday = h.data[TODAY];
-    const s = streak(h.data);
-    const dots = h.data.map((done, i) => {
-      const isToday = i === TODAY;
-      const bg = (isToday && !done) ? '#222' : (done ? h.color.hi : h.color.lo);
-      const border = isToday ? `border:1.5px solid ${h.color.dot};` : '';
-      return `<div class="dot" style="background:${bg};${border}" onclick="toggle(${h.id},${i})"></div>`;
-    }).join('');
-    return `
-      <div class="habit-card" id="card-${h.id}">
-        <div class="card-header">
-          <span class="card-icon">${h.icon}</span>
-          <span class="card-title" style="color:${h.color.dot}">${h.name}</span>
-          <span class="card-streak">${s > 0 ? s+'d 🔥' : ''}</span>
-          <button class="card-del" onclick="delHabit(${h.id})" title="Delete">✕</button>
-        </div>
-        <div class="card-desc">${h.desc}</div>
-        <div class="dots-grid">${dots}</div>
-        <div class="done-row" onclick="toggle(${h.id},${TODAY})">
-          <div class="done-check" style="background:${doneToday ? h.color.dot : '#1e1e1e'};border:0.5px solid ${doneToday ? h.color.dot : '#333'}">
-            ${doneToday ? '<svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
-          </div>
-          <span style="color:${doneToday ? h.color.dot : '#555'}">${doneToday ? 'Done today' : 'Mark done today'}</span>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function toggle(id, day) {
-  const h = habits.find(h=>h.id===id);
-  if (h) { h.data[day] = !h.data[day]; save(); renderGrid(); }
-}
-
-function delHabit(id) {
-  if (!confirm('Delete this habit?')) return;
-  habits = habits.filter(h=>h.id!==id);
+// ── TOGGLE ────────────────────────────────────────────────────────────────────
+function toggle(id){
+  const today = todayKey();
+  if(!state.history[today]) state.history[today]=[];
+  const idx = state.history[today].indexOf(id);
+  if(idx===-1){ state.history[today].push(id); showToast('🎉 أحسنتِ!'); }
+  else state.history[today].splice(idx,1);
   save(); render();
 }
 
-function scrollTo(id) {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+// ── DELETE ────────────────────────────────────────────────────────────────────
+function deleteHabit(id){
+  state.habits = state.habits.filter(h=>h.id!==id);
+  Object.keys(state.history).forEach(day=>{
+    state.history[day] = state.history[day].filter(x=>x!==id);
+  });
+  delete historyMonth[id];
+  save(); render();
 }
 
-function openModal() {
-  selColor = COLORS[0]; selIcon = ICONS[0];
-  document.getElementById('habitName').value = '';
-  document.getElementById('habitDesc').value = '';
-  document.getElementById('iconRow').innerHTML = ICONS.map((ic,i) =>
-    `<div class="icon-opt${i===0?' selected':''}" onclick="pickIcon(this,'${ic}')">${ic}</div>`
-  ).join('');
-  document.getElementById('colorRow').innerHTML = COLORS.map((c,i) =>
-    `<div class="color-opt${i===0?' selected':''}" style="background:${c.dot}" onclick="pickColor(this,${i})"></div>`
-  ).join('');
-  document.getElementById('overlay').style.display = 'block';
-  document.getElementById('addModal').style.display = 'block';
-  setTimeout(()=>document.getElementById('habitName').focus(), 50);
+// ── STREAK ────────────────────────────────────────────────────────────────────
+function calcStreak(id){
+  let s=0;
+  const t=new Date();
+  for(let i=0;i<365;i++){
+    const d=new Date(t); d.setDate(t.getDate()-i);
+    if((state.history[dateKey(d)]||[]).includes(id)) s++;
+    else break;
+  }
+  return s;
 }
 
-function closeModal() {
-  document.getElementById('overlay').style.display = 'none';
-  document.getElementById('addModal').style.display = 'none';
+// ── DONE DAYS FOR HABIT ────────────────────────────────────────────────────────
+function doneDaysForHabit(id){
+  return Object.entries(state.history)
+    .filter(([,ids])=>ids.includes(id))
+    .map(([day])=>day);
 }
 
-function pickColor(el, idx) {
-  selColor = COLORS[idx];
-  document.querySelectorAll('.color-opt').forEach(e=>e.classList.remove('selected'));
-  el.classList.add('selected');
+// ── CALENDAR RENDER ───────────────────────────────────────────────────────────
+function renderCalendar(id, color, panelEl){
+  const h = historyMonth[id] || (()=>{ const n=new Date(); return {year:n.getFullYear(),month:n.getMonth()}; })();
+  historyMonth[id] = h;
+  const doneDays = new Set(doneDaysForHabit(id));
+  const todayStr = todayKey();
+
+  const firstDay = new Date(h.year, h.month, 1);
+  const lastDay  = new Date(h.year, h.month+1, 0);
+  const startDow = firstDay.getDay(); // 0=Sun
+  const totalDays= lastDay.getDate();
+  const today    = new Date();
+  const todayD   = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+
+  // count done this month
+  let doneThisMonth=0;
+  for(let d=1;d<=totalDays;d++){
+    const k = `${h.year}-${String(h.month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    if(doneDays.has(k)) doneThisMonth++;
+  }
+  const daysElapsed = h.year===today.getFullYear()&&h.month===today.getMonth()
+    ? today.getDate() : totalDays;
+
+  panelEl.innerHTML = `
+    <div class="history-label">📅 سجل الأداء</div>
+    <div class="month-nav">
+      <button onclick="changeMonth('${id}','${color}',-1,this)">›</button>
+      <span>${MONTHS_AR[h.month]} ${h.year}</span>
+      <button onclick="changeMonth('${id}','${color}',1,this)">‹</button>
+    </div>
+    <div class="cal-days-header">
+      ${DAYS_AR.map(d=>`<div class="cal-day-label">${d}</div>`).join('')}
+    </div>
+    <div class="cal-grid" id="cg-${id}"></div>
+    <div class="cal-summary">
+      أتممتِ <span>${doneThisMonth}</span> من أصل <span>${daysElapsed}</span> يوم
+    </div>
+  `;
+
+  const grid = panelEl.querySelector(`#cg-${id}`);
+
+  // empty cells before first day
+  for(let i=0;i<startDow;i++){
+    const c=document.createElement('div');
+    c.className='cal-cell empty'; grid.appendChild(c);
+  }
+
+  for(let d=1;d<=totalDays;d++){
+    const k = `${h.year}-${String(h.month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cellDate = new Date(h.year,h.month,d);
+    const isFuture = cellDate > todayD;
+    const isDone   = doneDays.has(k);
+    const isToday  = k===todayStr;
+
+    const c=document.createElement('div');
+    c.className='cal-cell'
+      + (isDone  ? ' done-day' : '')
+      + (isToday ? ' today'    : '')
+      + (isFuture? ' future'   : '');
+    c.textContent = d;
+    if(isDone) c.style.background = color;
+    grid.appendChild(c);
+  }
 }
 
-function pickIcon(el, icon) {
-  selIcon = icon;
-  document.querySelectorAll('.icon-opt').forEach(e=>e.classList.remove('selected'));
-  el.classList.add('selected');
+window.changeMonth = function(id, color, dir, btn){
+  const h = historyMonth[id] || {year:new Date().getFullYear(),month:new Date().getMonth()};
+  let m = h.month + dir, y = h.year;
+  if(m>11){m=0;y++;} if(m<0){m=11;y--;}
+  historyMonth[id]={year:y,month:m};
+  const panel = btn.closest('.history-panel');
+  const habit = state.habits.find(x=>x.id===id);
+  if(panel&&habit) renderCalendar(id, habit.color, panel);
+};
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function toArabicNum(n){ return String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
+
+function render(){
+  const today = todayKey();
+  const list  = document.getElementById('habits-list');
+  const done  = state.habits.filter(h=>(state.history[today]||[]).includes(h.id)).length;
+  const total = state.habits.length;
+
+  // progress bar
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('strip-fill').style.width = pct+'%';
+  document.getElementById('done-count').textContent = toArabicNum(done)+' مكتملة';
+  document.getElementById('total-count').textContent = toArabicNum(total)+' عادة';
+
+  if(total===0){
+    list.innerHTML=`<div class="empty-state">
+      <div class="e-icon">🌱</div>
+      <p>أضيفي أول عادة وابدئي يومك بخطوة!</p>
+    </div>`; return;
+  }
+
+  // remember which panels are open
+  const openPanels = new Set();
+  document.querySelectorAll('.history-panel.open').forEach(p=>{
+    openPanels.add(p.dataset.habitId);
+  });
+
+  list.innerHTML='';
+  state.habits.forEach((h,i)=>{
+    const isDone = (state.history[today]||[]).includes(h.id);
+    const streak = calcStreak(h.id);
+    const allDone = doneDaysForHabit(h.id);
+    const firstDay = allDone.length ? allDone.sort()[0] : null;
+
+    const card = document.createElement('div');
+    card.className = 'habit-card'+(isDone?' done':'');
+    card.style.animationDelay = (i*.05)+'s';
+
+    // light tinted card bg when done
+    const colorHex = h.color||'#f59e0b';
+
+    card.innerHTML = `
+      <div class="habit-color-bar" style="background:${colorHex}"></div>
+      <div class="habit-main" data-id="${h.id}">
+        <div class="habit-check" style="${isDone?`background:${colorHex};`:''}">
+          ${isDone?'✓':''}
+        </div>
+        <span class="habit-emoji">${h.emoji}</span>
+        <div class="habit-info">
+          <div class="habit-name">${h.name}</div>
+          <div class="habit-meta">
+            <span class="streak-badge"
+              style="background:${colorHex}22;color:${colorHex}">
+              🔥 ${streak} يوم متواصل
+            </span>
+            ${firstDay ? `<span>بدأتِ: ${firstDay}</span>` : ''}
+          </div>
+        </div>
+        <div class="habit-actions">
+          <button class="icon-btn" data-hist="${h.id}" title="السجل">📅</button>
+          <button class="icon-btn del-btn" data-del="${h.id}" title="حذف">✕</button>
+        </div>
+      </div>
+      <div class="history-panel ${openPanels.has(h.id)?'open':''}"
+           data-habit-id="${h.id}" id="hp-${h.id}"></div>
+    `;
+
+    // toggle done
+    card.querySelector('.habit-main').addEventListener('click', e=>{
+      if(e.target.closest('[data-hist]')||e.target.closest('[data-del]')) return;
+      toggle(h.id);
+    });
+    // history
+    card.querySelector('[data-hist]').addEventListener('click', e=>{
+      e.stopPropagation();
+      const panel = document.getElementById('hp-'+h.id);
+      if(panel.classList.contains('open')){
+        panel.classList.remove('open');
+      } else {
+        panel.classList.add('open');
+        renderCalendar(h.id, colorHex, panel);
+      }
+    });
+    // delete
+    card.querySelector('[data-del]').addEventListener('click', e=>{
+      e.stopPropagation();
+      if(confirm('تأكيد حذف "'+h.name+'"؟')) deleteHabit(h.id);
+    });
+
+    // re-render open history panel
+    if(openPanels.has(h.id)){
+      requestAnimationFrame(()=> renderCalendar(h.id, colorHex, document.getElementById('hp-'+h.id)));
+    }
+
+    list.appendChild(card);
+  });
 }
 
-function addHabit() {
-  const name = document.getElementById('habitName').value.trim();
-  if (!name) { document.getElementById('habitName').focus(); return; }
-  const desc = document.getElementById('habitDesc').value.trim() || 'Track this habit daily';
-  habits.push({ id: nextId++, name, desc, icon: selIcon, color: selColor, data: rndData(0) });
-  closeModal(); save(); render();
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
 }
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+// ── DEFAULT HABITS ────────────────────────────────────────────────────────────
+if(state.habits.length===0){
+  const defaults=[
+    {name:'١٠٠٠٠ خطوة يومية',emoji:'🚶',color:'#10b981'},
+    {name:'شرب ٢.٥ لتر ماء',  emoji:'💧',color:'#3b82f6'},
+    {name:'تمارين رياضية',     emoji:'💪',color:'#f59e0b'},
+    {name:'نوم مبكر',          emoji:'🌙',color:'#8b5cf6'},
+    {name:'وجبات صحية',        emoji:'🥗',color:'#ec4899'},
+  ];
+  defaults.forEach((d,i)=> state.habits.push({id:'def_'+i,...d}));
+  save();
+}
 
-load();
 render();
 </script>
 </body>
